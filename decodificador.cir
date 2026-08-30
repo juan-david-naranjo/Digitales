@@ -1,4 +1,4 @@
-*Full Adder - 9 compuertas NAND
+54*Full Adder - 9 compuertas NAND
 
 * NAND
 * Puertos: (a, b, out, vdd)
@@ -65,18 +65,42 @@ xout 8 out vdd INV
 .ends XNOR
 
 
-*Laboratorio de Digitales
-*Function decodificador
-*puertos (a,b,c,out,vdd)
 .subckt Function a b c out vdd
-Xinv_a a  3 vdd INV
-Xinv_b b  4 vdd INV
-Xinv_c c  5 vdd INV
-Xand1  3 4 t1 vdd AND     
-Xand2  a   5 t2 vdd AND     
-Xor    t1  t2  out vdd OR    
-.ends Function
+* señales invertidas
+Xinv_a a  na vdd INV
+Xinv_b b  nb vdd INV
+Xinv_c c  nc vdd INV
 
+* ---- minterm 0: a'b'c' ----
+Xm0_1  na nb   m0p1 vdd NAND
+Xm0_2  m0p1 m0p1 m0q1 vdd NAND    ; invierte -> a'b'
+Xm0_3  m0q1 nc  m0n vdd NAND      ; m0n = (a'b'c')' = m0'
+
+* ---- minterm 1: a'b'c ----
+Xm1_1  na nb   m1p1 vdd NAND
+Xm1_2  m1p1 m1p1 m1q1 vdd NAND    ; invierte -> a'b'
+Xm1_3  m1q1 c   m1n vdd NAND      ; m1n = (a'b'c)' = m1'
+
+* ---- minterm 4: ab'c' ----
+Xm4_1  a  nb   m4p1 vdd NAND
+Xm4_2  m4p1 m4p1 m4q1 vdd NAND    ; invierte -> ab'
+Xm4_3  m4q1 nc  m4n vdd NAND      ; m4n = (ab'c')' = m4'
+
+* ---- minterm 6: abc' ----
+Xm6_1  a  b    m6p1 vdd NAND
+Xm6_2  m6p1 m6p1 m6q1 vdd NAND    ; invierte -> ab
+Xm6_3  m6q1 nc  m6n vdd NAND      ; m6n = (abc')' = m6'
+
+* ---- combinar de a pares: NAND de dos complementos = OR de esos dos ----
+Xs1  m0n m1n s1 vdd NAND          ; s1 = m0+m1  (forma verdadera)
+Xs2  m4n m6n s2 vdd NAND          ; s2 = m4+m6  (forma verdadera)
+
+* ---- para sumar s1+s2, primero invertirlos ----
+Xs1inv s1 s1 s1n vdd NAND         ; s1n = s1'
+Xs2inv s2 s2 s2n vdd NAND         ; s2n = s2'
+Xfinal s1n s2n out vdd NAND       ; out = s1+s2 = F  ✓
+
+.ends Function
 
 
 * Fuentes 
@@ -172,15 +196,12 @@ X1 2 4 5 out 6 Function
 * SIMULACION
 * =========================================
 
-.op
+.tran 3ps 200ns
 
 .control
 run
 
-print V(A) V(B) V(C)
-print V(M0) V(M1) V(M2) V(M3)
-print V(M4) V(M5) V(M6) V(M7)
-print V(F)
+plot V(out)
 
 
 .endc

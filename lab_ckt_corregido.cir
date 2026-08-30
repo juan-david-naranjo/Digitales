@@ -81,10 +81,10 @@ Xor    t1  t2  out vdd OR
 
 * Fuentes 
 VDD 6 0 1.5V
-VA 2 0 pulse(0 1.5 80.05ns 50ps 50ps 80.05ns 160.1ns)
-VB 4 0 pulse(0 1.5 40.05ns 50ps 50ps 40.05ns 80.1ns)
-VC 5 0 pulse(0 1.5 20ns 50ps 50ps 20ns 40.1ns)
-cload out 0 500f
+VA 2 0 pulse(0 1.5 20ns 50ps 50ps 40ns 100ns)
+VB 4 0 1.5V
+VC 5 0 0V
+cload out 0 6000f
 
 *simulaciones 
 X1 2 4 5 out 6 Function
@@ -167,25 +167,14 @@ X1 2 4 5 out 6 Function
 +PKETA   = -2.188083E-3    )
 *
 
-.tran 3ps 200ns
+.tran 3ps 100ns
 
- .control
-      run
-      write Ex_sub_Circuito_nand2.raw
-      meas tran trise TRIG v(out) VAL=0.15 RISE=1 TARG v(out) VAL=1.35 RISE=1
-meas tran tfall TRIG v(out) VAL=1.35 FALL=1 TARG v(out) VAL=0.15 FALL=1
-meas tran tpdhl TRIG v(2) VAL=0.75 RISE=1 TARG v(out) VAL=0.75 FALL=1
-meas tran tpdlh TRIG v(2) VAL=0.75 FALL=1 TARG v(out) VAL=0.75 RISE=1
-    meas tran iave INTEG i(VDD) from=0ns to=160.1ns
-
-      let power = abs(iave) * 1.5 / 160.1ns
-      print power
-      set color0 = white, color1 = black, color2 = red, color3 = orange, color4 = blue, color5 = purple, color6 = green, color7 = yellow
-      set xbrushwidth = 3
-      plot V(2) V(4) V(5)
+.control
+   run
+   meas tran trise TRIG v(out) VAL=0.15 RISE=1 TARG v(out) VAL=1.35 RISE=1
+   meas tran tfall TRIG v(out) VAL=1.35 FALL=1 TARG v(out) VAL=0.15 FALL=1
+   meas tran tplh_a TRIG v(2) VAL=0.75 RISE=1 TARG v(out) VAL=0.75 RISE=1
+   meas tran tphl_a TRIG v(2) VAL=0.75 FALL=1 TARG v(out) VAL=0.75 FALL=1
 plot v(out)
-
-
- .endc
-
+.endc
 .end
